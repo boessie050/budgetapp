@@ -808,8 +808,33 @@ function Dashboard({ transactions, settings, selection, months, setTransactions,
   );
 }
 
+// ─── BODY SCROLL LOCK (voorkomt dat achtergrond meescrollt op iOS) ───────────
+function useBodyScrollLock() {
+  useEffect(() => {
+    const scrollY = window.scrollY;
+    const prev = {
+      overflow: document.body.style.overflow,
+      position: document.body.style.position,
+      top: document.body.style.top,
+      width: document.body.style.width,
+    };
+    document.body.style.overflow = "hidden";
+    document.body.style.position = "fixed";
+    document.body.style.top = `-${scrollY}px`;
+    document.body.style.width = "100%";
+    return () => {
+      document.body.style.overflow = prev.overflow;
+      document.body.style.position = prev.position;
+      document.body.style.top = prev.top;
+      document.body.style.width = prev.width;
+      window.scrollTo(0, scrollY);
+    };
+  }, []);
+}
+
 // ─── INKOMSTEN MODAL ─────────────────────────────────────────────────────────
 function IncomeModal({ onClose, transactions, inScopeFilter, totalIncome, scopeLabel }) {
+  useBodyScrollLock();
   const txs = useMemo(() => {
     return transactions
       .filter(t => t.afBij === "Bij" && inScopeFilter(t))
@@ -828,7 +853,7 @@ function IncomeModal({ onClose, transactions, inScopeFilter, totalIncome, scopeL
           </div>
           <button onClick={onClose} style={{border:"none",background:"transparent",fontSize:22,color:"#9AA5B4",cursor:"pointer",padding:4}}>×</button>
         </div>
-        <div style={{flex:1,overflowY:"auto",padding:"10px 14px 14px"}}>
+        <div style={{flex:1,overflowY:"auto",overscrollBehavior:"contain",WebkitOverflowScrolling:"touch",padding:"10px 14px 14px"}}>
           {txs.length === 0 && <div style={{textAlign:"center",color:"#9AA5B4",padding:30,fontSize:13}}>Geen inkomsten in deze periode</div>}
           {txs.map(t => (
             <div key={t.id} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"10px 12px",marginBottom:6,background:"#F8FAFB",borderRadius:10,borderLeft:"3px solid #27AE60"}}>
@@ -847,6 +872,7 @@ function IncomeModal({ onClose, transactions, inScopeFilter, totalIncome, scopeL
 
 // ─── DASHBOARD CATEGORIE-DOORKLIK ───────────────────────────────────────────
 function DashCatTxModal({ cat, onClose, transactions, inScopeFilter, categories, setTransactions, showToast, scopeLabel }){
+  useBodyScrollLock();
   const [sortBy, setSortBy] = useState("dateDesc");
   const [pendingChange, setPendingChange] = useState(null);
   const allCatNames = [...categories.map(c=>c.name),"Inkomen","Interne transfer","Onbekend"];
@@ -900,7 +926,7 @@ function DashCatTxModal({ cat, onClose, transactions, inScopeFilter, categories,
             </button>
           ))}
         </div>
-        <div style={{flex:1,overflowY:"auto",padding:"10px 14px 14px"}}>
+        <div style={{flex:1,overflowY:"auto",overscrollBehavior:"contain",WebkitOverflowScrolling:"touch",padding:"10px 14px 14px"}}>
           {txs.length === 0 && <div style={{textAlign:"center",color:"#9AA5B4",padding:30,fontSize:13}}>Geen transacties</div>}
           {txs.map(t => (
             <TransRow key={t.id} tx={t} catColor={catColor} catIcon={catIcon}
@@ -1725,6 +1751,7 @@ function AddCategoryModal({ existing, onCancel, onAdd }) {
 
 // ─── IMPORT MODAL ────────────────────────────────────────────────────────────
 function ImportModal({ state, setState, onConfirm, cats, existing }) {
+  useBodyScrollLock();
   const { bank: initialBank, rawText, fileName } = state;
   const [bank, setBank] = useState(initialBank);
   const [reviewed, setReviewed] = useState(state.pending || []);
